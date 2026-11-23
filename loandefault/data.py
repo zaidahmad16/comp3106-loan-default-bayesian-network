@@ -51,3 +51,13 @@ def load_split(path):
     with open(path) as file:
         split = json.load(file)
     return np.array(split["train"]), np.array(split["test"])
+
+def load_credit(path):
+    data = pd.read_csv(path, index_col=0)
+
+    if data.shape != (150000, 11):
+        raise ValueError("expected 150000 rows and 11 columns, got " + str(data.shape))
+
+    default = data["SeriousDlqin2yrs"].astype(int)
+    features = data.drop(columns=["SeriousDlqin2yrs"])
+    return features, default

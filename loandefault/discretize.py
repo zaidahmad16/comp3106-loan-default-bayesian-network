@@ -4,10 +4,15 @@ import pandas as pd
 NUMERIC = [
     "duration_months", "credit_amount", "installment_rate", "residence_since",
     "age", "existing_credits", "people_liable",
+    "RevolvingUtilizationOfUnsecuredLines", "NumberOfTime30-59DaysPastDueNotWorse",
+    "DebtRatio", "MonthlyIncome", "NumberOfOpenCreditLinesAndLoans",
+    "NumberOfTimes90DaysLate", "NumberRealEstateLoansOrLines",
+    "NumberOfTime60-89DaysPastDueNotWorse", "NumberOfDependents",
 ]
 
 RARE_FRACTION = 0.01
 RARE = "other"
+MISSING = "missing"
 
 
 def make_labels(values, edges):
@@ -48,3 +53,12 @@ def apply_discretizer(features, rules):
         labels = make_labels(features[column], rule["edges"])
         result[column] = labels.where(labels.isin(rule["keep"]), RARE)
     return result
+
+
+def make_labels(values, edges):
+    if edges is None:
+        labels = values.astype(str)
+    else:
+        codes = np.searchsorted(edges, values.to_numpy(dtype=float), side="left")
+        labels = pd.Series(codes, index=values.index).astype(str)
+    return labels.where(values.notna(), MISSING)

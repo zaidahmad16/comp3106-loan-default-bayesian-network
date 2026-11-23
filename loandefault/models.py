@@ -5,6 +5,7 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
 from sklearn.tree import DecisionTreeClassifier
+from sklearn.impute import SimpleImputer
 
 from loandefault.discretize import NUMERIC, apply_discretizer, fit_discretizer
 
@@ -17,7 +18,8 @@ SEED = 3106
 def encode_columns(features, scale):
     categorical = [c for c in features.columns if c not in NUMERIC]
     numeric = [c for c in features.columns if c in NUMERIC]
-    numeric_step = StandardScaler() if scale else "passthrough"
+    imputer = SimpleImputer(strategy="median", add_indicator=True)
+    numeric_step = make_pipeline(imputer, StandardScaler()) if scale else imputer
     return ColumnTransformer([
         ("categorical", OneHotEncoder(handle_unknown="ignore"), categorical),
         ("numeric", numeric_step, numeric),

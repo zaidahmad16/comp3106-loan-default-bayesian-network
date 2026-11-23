@@ -4,3 +4,4 @@ __pycache__/
 data/*
 !data/.gitkeep
 !data/german_split.json
+!data/credit_split.json
