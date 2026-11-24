@@ -6,7 +6,7 @@ from loandefault.models import (
     KNN_NEIGHBOURS, NB_BINS, TREE_DEPTHS, KNNModel, NaiveBayesModel, TreeModel,
 )
 
-SCORES = ["accuracy", "precision", "recall", "auc"]
+SCORES = ["accuracy", "precision", "recall", "f1", "auc", "cost"]
 
 
 def make_naive_bayes(n_bins):
