@@ -1,13 +1,13 @@
 import pandas as pd
 
-from loandefault.ordering import ORDER, make_order_rule
-from loandefault.search import any_arrow, make_search
 from loandefault.data import load_german, load_split
 from loandefault.evaluate import cross_validate, make_folds
 from loandefault.models import NB_BINS, NaiveBayesModel
 from loandefault.network import NetworkModel, naive_parents
+from loandefault.ordering import ORDER, make_order_rule
+from loandefault.search import NO_RULES_WEIGHT, RULES_WEIGHT, any_arrow, make_search
 
-SCORES = ["accuracy", "precision", "recall", "auc"]
+SCORES = ["accuracy", "precision", "recall", "f1", "auc", "cost"]
 
 
 def make_naive_network(n_bins):
@@ -22,6 +22,18 @@ def make_naive_bayes(n_bins):
     return make_model
 
 
+def make_learned_network(n_bins):
+    def make_model():
+        return NetworkModel(n_bins, make_search(any_arrow, NO_RULES_WEIGHT))
+    return make_model
+
+
+def make_ruled_network(n_bins):
+    def make_model():
+        return NetworkModel(n_bins, make_search(make_order_rule(ORDER), RULES_WEIGHT))
+    return make_model
+
+
 def summarize(name, setting, results):
     row = {"model": name, "setting": setting}
     for score in SCORES:
@@ -29,15 +41,6 @@ def summarize(name, setting, results):
         row[score + "_std"] = results[score].std()
     return row
 
-def make_learned_network(n_bins):
-    def make_model():
-        return NetworkModel(n_bins, make_search(any_arrow))
-    return make_model
-
-def make_ruled_network(n_bins):
-    def make_model():
-        return NetworkModel(n_bins, make_search(make_order_rule(ORDER)))
-    return make_model
 
 features, default = load_german("data/german.data")
 train, test = load_split("data/german_split.json")
@@ -58,16 +61,17 @@ for n_bins in NB_BINS:
 
 print(pd.DataFrame(table).round(3).to_string(index=False))
 
-fitted = NetworkModel(5, make_search(any_arrow)).fit(x, y)
+fitted = NetworkModel(5, make_search(any_arrow, NO_RULES_WEIGHT)).fit(x, y)
+print("no rules")
 for node in fitted.net.parents:
     if fitted.net.parents[node]:
         print(node, "<-", fitted.net.parents[node])
-        
-fitted = NetworkModel(5, make_search(make_order_rule(ORDER))).fit(x, y)
+
+fitted = NetworkModel(5, make_search(make_order_rule(ORDER), RULES_WEIGHT)).fit(x, y)
 print("with rules")
 for node in fitted.net.parents:
     if fitted.net.parents[node]:
         print(node, "<-", fitted.net.parents[node])
-        
+
 print("default parents:", fitted.net.parents["default"])
 print("default children:", fitted.net.children["default"])

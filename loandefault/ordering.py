@@ -8,6 +8,14 @@ ORDER = [
     "default",
 ]
 
+CREDIT_ORDER = [
+    "age", "NumberOfDependents",
+    "MonthlyIncome", "NumberRealEstateLoansOrLines", "NumberOfOpenCreditLinesAndLoans",
+    "DebtRatio", "RevolvingUtilizationOfUnsecuredLines",
+    "NumberOfTime30-59DaysPastDueNotWorse", "NumberOfTime60-89DaysPastDueNotWorse",
+    "NumberOfTimes90DaysLate",
+    "default",
+]
 
 def make_order_rule(order):
     position = {}

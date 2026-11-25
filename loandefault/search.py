@@ -4,21 +4,23 @@ from loandefault.network import count_cases
 
 MAX_PARENTS = 3
 MIN_GAIN = 1e-9
+NO_RULES_WEIGHT = 0.5
+RULES_WEIGHT = 0.25
 
 
 def any_arrow(parent, child):
     return True
 
 
-def score_node(data, domains, node, parents):
+def score_node(data, domains, node, parents, weight=1.0):
     counts, totals = count_cases(data, node, parents)
     loglik = 0.0
     for (key, value), count in counts.items():
         loglik += count * math.log(count / totals[key])
     rows = 1
     for parent in parents:
-        rows *= len(domains[parent])
-    penalty = 0.5 * math.log(len(data)) * (len(domains[node]) - 1) * rows
+        rows *= data[parent].nunique()
+    penalty = weight * 0.5 * math.log(len(data)) * (data[node].nunique() - 1) * rows
     return loglik - penalty
 
 
@@ -35,7 +37,7 @@ def is_ancestor(parents, ancestor, node):
     return False
 
 
-def learn_parents(data, domains, allowed):
+def learn_parents(data, domains, allowed, weight=1.0):
     nodes = list(data.columns)
     parents = {}
     for node in nodes:
@@ -45,7 +47,7 @@ def learn_parents(data, domains, allowed):
     def local(node, chosen):
         key = (node, tuple(sorted(chosen)))
         if key not in cache:
-            cache[key] = score_node(data, domains, node, list(key[1]))
+                        cache[key] = score_node(data, domains, node, list(key[1]), weight)
         return cache[key]
 
     while True:
@@ -88,7 +90,7 @@ def learn_parents(data, domains, allowed):
     return parents
 
 
-def make_search(allowed):
+def make_search(allowed, weight=1.0):
     def get_parents(data, domains):
-        return learn_parents(data, domains, allowed)
+        return learn_parents(data, domains, allowed, weight)
     return get_parents
