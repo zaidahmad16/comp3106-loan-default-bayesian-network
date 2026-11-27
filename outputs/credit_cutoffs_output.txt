@@ -1,0 +1,12 @@
+naive_network best cutoff by f1: 0.36
+ cutoff  accuracy  precision  recall    f1   auc
+   0.36     0.915      0.392   0.488 0.435 0.854
+   0.50     0.924      0.428   0.419 0.423 0.854
+learned_no_rules best cutoff by f1: 0.2
+ cutoff  accuracy  precision  recall    f1   auc
+    0.2     0.902       0.35   0.546 0.426 0.849
+    0.5     0.934       0.53   0.208 0.295 0.849
+learned_with_rules best cutoff by f1: 0.22
+ cutoff  accuracy  precision  recall    f1   auc
+   0.22     0.907      0.359   0.502 0.419 0.837
+   0.50     0.935      0.546   0.169 0.259 0.837

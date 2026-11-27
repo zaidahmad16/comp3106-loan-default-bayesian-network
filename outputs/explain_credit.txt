@@ -1,0 +1,30 @@
+CHECK 2: do what-if answers move the right way?
+each step raises one feature by one range; up = risk rises, flat = no change, down = risk falls
+           network                              feature   up  flat  down  share_up
+     naive_network NumberOfTime30-59DaysPastDueNotWorse 1000     0     0     1.000
+     naive_network NumberOfTime60-89DaysPastDueNotWorse  500     0     0     1.000
+     naive_network              NumberOfTimes90DaysLate  500     0     0     1.000
+     naive_network RevolvingUtilizationOfUnsecuredLines 3000     0   500     0.857
+  learned_no_rules NumberOfTime30-59DaysPastDueNotWorse  996     0     4     0.996
+  learned_no_rules NumberOfTime60-89DaysPastDueNotWorse  500     0     0     1.000
+  learned_no_rules              NumberOfTimes90DaysLate  500     0     0     1.000
+  learned_no_rules RevolvingUtilizationOfUnsecuredLines 2974     0   526     0.850
+learned_with_rules NumberOfTime30-59DaysPastDueNotWorse 1000     0     0     1.000
+learned_with_rules NumberOfTime60-89DaysPastDueNotWorse    0   500     0     0.000
+learned_with_rules              NumberOfTimes90DaysLate  500     0     0     1.000
+learned_with_rules RevolvingUtilizationOfUnsecuredLines 2974     0   526     0.850
+
+CHECK 3: does the Markov blanket of default match the tree splits?
+tree splits on: ['DebtRatio', 'MonthlyIncome', 'NumberOfDependents', 'NumberOfOpenCreditLinesAndLoans', 'NumberOfTime30-59DaysPastDueNotWorse', 'NumberOfTime60-89DaysPastDueNotWorse', 'NumberOfTimes90DaysLate', 'NumberRealEstateLoansOrLines', 'RevolvingUtilizationOfUnsecuredLines', 'age']
+naive_network
+  blanket: ['DebtRatio', 'MonthlyIncome', 'NumberOfDependents', 'NumberOfOpenCreditLinesAndLoans', 'NumberOfTime30-59DaysPastDueNotWorse', 'NumberOfTime60-89DaysPastDueNotWorse', 'NumberOfTimes90DaysLate', 'NumberRealEstateLoansOrLines', 'RevolvingUtilizationOfUnsecuredLines', 'age']
+  in both: ['DebtRatio', 'MonthlyIncome', 'NumberOfDependents', 'NumberOfOpenCreditLinesAndLoans', 'NumberOfTime30-59DaysPastDueNotWorse', 'NumberOfTime60-89DaysPastDueNotWorse', 'NumberOfTimes90DaysLate', 'NumberRealEstateLoansOrLines', 'RevolvingUtilizationOfUnsecuredLines', 'age']
+  overlap (in both / in either): 1.0
+learned_no_rules
+  blanket: ['NumberOfDependents', 'NumberOfTime30-59DaysPastDueNotWorse', 'NumberOfTime60-89DaysPastDueNotWorse', 'NumberOfTimes90DaysLate', 'NumberRealEstateLoansOrLines', 'RevolvingUtilizationOfUnsecuredLines', 'age']
+  in both: ['NumberOfDependents', 'NumberOfTime30-59DaysPastDueNotWorse', 'NumberOfTime60-89DaysPastDueNotWorse', 'NumberOfTimes90DaysLate', 'NumberRealEstateLoansOrLines', 'RevolvingUtilizationOfUnsecuredLines', 'age']
+  overlap (in both / in either): 0.7
+learned_with_rules
+  blanket: ['NumberOfTime30-59DaysPastDueNotWorse', 'NumberOfTimes90DaysLate', 'RevolvingUtilizationOfUnsecuredLines']
+  in both: ['NumberOfTime30-59DaysPastDueNotWorse', 'NumberOfTimes90DaysLate', 'RevolvingUtilizationOfUnsecuredLines']
+  overlap (in both / in either): 0.3

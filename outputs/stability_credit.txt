@@ -1,0 +1,23 @@
+no_rules weight 1.0 most common arrows (parent -> child, share of samples)
+   RevolvingUtilizationOfUnsecuredLines -> NumberOfTime30-59DaysPastDueNotWorse 1.0
+   NumberOfTimes90DaysLate -> NumberOfTime60-89DaysPastDueNotWorse 1.0
+   default -> NumberOfTime60-89DaysPastDueNotWorse 1.0
+   RevolvingUtilizationOfUnsecuredLines -> default 1.0
+   RevolvingUtilizationOfUnsecuredLines -> NumberOfTimes90DaysLate 0.9
+   NumberOfTime30-59DaysPastDueNotWorse -> NumberOfTime60-89DaysPastDueNotWorse 0.9
+   default -> NumberOfTime30-59DaysPastDueNotWorse 0.85
+   NumberRealEstateLoansOrLines -> NumberOfOpenCreditLinesAndLoans 0.8
+with_rules weight 1.0 most common arrows (parent -> child, share of samples)
+   NumberOfOpenCreditLinesAndLoans -> RevolvingUtilizationOfUnsecuredLines 1.0
+   DebtRatio -> RevolvingUtilizationOfUnsecuredLines 1.0
+   RevolvingUtilizationOfUnsecuredLines -> NumberOfTime30-59DaysPastDueNotWorse 1.0
+   MonthlyIncome -> DebtRatio 1.0
+   NumberRealEstateLoansOrLines -> DebtRatio 1.0
+   NumberOfDependents -> MonthlyIncome 1.0
+   age -> MonthlyIncome 1.0
+   NumberRealEstateLoansOrLines -> NumberOfOpenCreditLinesAndLoans 1.0
+
+samples: 20 fraction of training rows: 0.3
+   network  weight  arrows_per_network  distinct_arrows  mean_frequency  stable_arrows
+  no_rules     1.0                18.7               40            0.47              9
+with_rules     1.0                19.0               20            0.95             18

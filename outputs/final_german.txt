@@ -1,0 +1,7 @@
+             model  cutoff  accuracy  precision  recall    f1   auc  cost  tp  fp  fn  tn
+       naive_bayes    0.12     0.600      0.421   0.883 0.570 0.775   108  53  73   7  67
+     decision_tree    0.08     0.485      0.359   0.917 0.516 0.719   123  55  98   5  42
+ nearest_neighbour    0.18     0.545      0.392   0.933 0.552 0.755   107  56  87   4  53
+     naive_network    0.12     0.595      0.417   0.883 0.567 0.780   109  53  74   7  66
+  learned_no_rules    0.16     0.630      0.442   0.883 0.589 0.745   102  53  67   7  73
+learned_with_rules    0.20     0.590      0.417   0.917 0.573 0.756   102  55  77   5  63

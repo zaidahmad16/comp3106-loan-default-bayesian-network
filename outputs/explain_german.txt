@@ -1,0 +1,24 @@
+CHECK 2: do what-if answers move the right way?
+each step raises one feature by one range; up = risk rises, flat = no change, down = risk falls
+           network         feature   up  flat  down  share_up
+     naive_network duration_months 2400     0   800     0.750
+     naive_network   credit_amount 2400     0   800     0.750
+  learned_no_rules duration_months    0  3200     0     0.000
+  learned_no_rules   credit_amount    0  3200     0     0.000
+learned_with_rules duration_months 1822     0  1378     0.569
+learned_with_rules   credit_amount    0  3200     0     0.000
+
+CHECK 3: does the Markov blanket of default match the tree splits?
+tree splits on: ['age', 'checking_status', 'credit_amount', 'credit_history', 'duration_months', 'employment_since', 'other_installment_plans', 'purpose']
+naive_network
+  blanket: ['age', 'checking_status', 'credit_amount', 'credit_history', 'duration_months', 'employment_since', 'existing_credits', 'foreign_worker', 'housing', 'installment_rate', 'job', 'other_debtors', 'other_installment_plans', 'people_liable', 'personal_status_sex', 'property', 'purpose', 'residence_since', 'savings', 'telephone']
+  in both: ['age', 'checking_status', 'credit_amount', 'credit_history', 'duration_months', 'employment_since', 'other_installment_plans', 'purpose']
+  overlap (in both / in either): 0.4
+learned_no_rules
+  blanket: ['checking_status']
+  in both: ['checking_status']
+  overlap (in both / in either): 0.12
+learned_with_rules
+  blanket: ['checking_status', 'duration_months']
+  in both: ['checking_status', 'duration_months']
+  overlap (in both / in either): 0.25

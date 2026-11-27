@@ -1,0 +1,23 @@
+             model setting  accuracy  accuracy_std  precision  precision_std  recall  recall_std    f1  f1_std   auc  auc_std
+     naive_network  bins=3     0.926         0.002      0.440          0.013   0.394       0.012 0.416   0.012 0.849    0.004
+  learned_no_rules  bins=3     0.934         0.001      0.524          0.032   0.205       0.026 0.294   0.027 0.847    0.007
+learned_with_rules  bins=3     0.935         0.001      0.530          0.026   0.195       0.014 0.285   0.018 0.830    0.005
+     naive_network  bins=5     0.924         0.002      0.428          0.011   0.419       0.010 0.423   0.010 0.854    0.004
+  learned_no_rules  bins=5     0.934         0.001      0.530          0.035   0.208       0.040 0.295   0.041 0.849    0.005
+learned_with_rules  bins=5     0.935         0.001      0.546          0.025   0.169       0.013 0.259   0.017 0.837    0.005
+     naive_network  bins=8     0.924         0.002      0.433          0.011   0.430       0.011 0.432   0.010 0.855    0.005
+  learned_no_rules  bins=8     0.935         0.001      0.546          0.022   0.188       0.029 0.278   0.034 0.849    0.006
+learned_with_rules  bins=8     0.935         0.001      0.561          0.036   0.130       0.024 0.210   0.030 0.843    0.005
+with rules
+RevolvingUtilizationOfUnsecuredLines <- ['age', 'DebtRatio', 'NumberOfOpenCreditLinesAndLoans']
+NumberOfTime30-59DaysPastDueNotWorse <- ['RevolvingUtilizationOfUnsecuredLines', 'NumberOfOpenCreditLinesAndLoans']
+DebtRatio <- ['MonthlyIncome', 'NumberRealEstateLoansOrLines', 'NumberOfOpenCreditLinesAndLoans']
+MonthlyIncome <- ['NumberOfDependents', 'age']
+NumberOfOpenCreditLinesAndLoans <- ['NumberRealEstateLoansOrLines', 'MonthlyIncome']
+NumberOfTimes90DaysLate <- ['RevolvingUtilizationOfUnsecuredLines', 'NumberOfTime60-89DaysPastDueNotWorse', 'NumberOfTime30-59DaysPastDueNotWorse']
+NumberRealEstateLoansOrLines <- ['MonthlyIncome', 'age']
+NumberOfTime60-89DaysPastDueNotWorse <- ['NumberOfTime30-59DaysPastDueNotWorse', 'RevolvingUtilizationOfUnsecuredLines']
+NumberOfDependents <- ['age']
+default <- ['RevolvingUtilizationOfUnsecuredLines', 'NumberOfTimes90DaysLate', 'NumberOfTime30-59DaysPastDueNotWorse']
+default parents: ['RevolvingUtilizationOfUnsecuredLines', 'NumberOfTimes90DaysLate', 'NumberOfTime30-59DaysPastDueNotWorse']
+default children: []
