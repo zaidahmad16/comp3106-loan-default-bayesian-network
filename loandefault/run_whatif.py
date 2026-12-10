@@ -5,6 +5,8 @@ from loandefault.ordering import ORDER, make_order_rule
 from loandefault.search import make_search
 from loandefault.whatif import what_if
 
+# just a quick manual check of what_if() on one borrower, before it got wired into
+# run_explain.py properly
 features, default = load_german("data/german.data")
 train, test = load_split("data/german_split.json")
 x = features.iloc[train].reset_index(drop=True)

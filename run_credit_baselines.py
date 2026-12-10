@@ -35,6 +35,8 @@ def summarize(name, setting, results):
     return row
 
 
+# same sweep as run_baselines.py but for give me some credit instead, this one is
+# slow cos the dataset is 150k rows, knn especially takes forever
 features, default = load_credit("data/cs-training.csv")
 train, test = load_split("data/credit_split.json")
 x = features.iloc[train].reset_index(drop=True)

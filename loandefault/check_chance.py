@@ -2,6 +2,8 @@ from loandefault.data import load_german, load_split
 from loandefault.discretize import apply_discretizer, fit_discretizer
 from loandefault.network import BayesNet, add_default, get_domains
 
+# just a sanity check script, builds a tiny 3 node network by hand and checks that
+# chance_of_default() gives the same number as multiplying it out ourselves
 features, default = load_german("data/german.data")
 train, test = load_split("data/german_split.json")
 x = features.iloc[train].reset_index(drop=True)

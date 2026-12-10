@@ -1,9 +1,13 @@
 from loandefault.discretize import MISSING
 from loandefault.whatif import what_if
 
+# anything smaller than this we just call "no real change" (flat), avoids float noise
 FLAT = 1e-12
 
 
+# checks a bunch of borrowers, for each one steps the feature up one range at a time
+# and counts if the risk went up, down, or stayed flat. flat basically means this
+# feature isnt even in the markov blanket so it cant actually change the answer
 def count_moves(net, borrowers, features):
     counts = {}
     for feature in features:

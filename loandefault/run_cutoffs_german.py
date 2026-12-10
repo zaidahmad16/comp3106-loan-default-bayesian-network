@@ -19,6 +19,7 @@ def make_ruled():
     return NetworkModel(5, make_search(make_order_rule(ORDER), RULES_WEIGHT))
 
 
+# same as run_cutoffs_credit.py but for german credit, picks by lowest cost instead of f1
 features, default = load_german("data/german.data")
 train, test = load_split("data/german_split.json")
 x = features.iloc[train].reset_index(drop=True)

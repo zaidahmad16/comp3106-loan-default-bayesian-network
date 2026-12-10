@@ -3,6 +3,8 @@ from loandefault.discretize import apply_discretizer, fit_discretizer
 from loandefault.network import add_default, get_domains
 from loandefault.search import any_arrow, learn_parents, score_node
 
+# checks which single feature gives the biggest score improvement if added as a
+# parent of default by itself, just to sanity check the search is picking sensible stuff
 features, default = load_german("data/german.data")
 train, test = load_split("data/german_split.json")
 x = features.iloc[train].reset_index(drop=True)

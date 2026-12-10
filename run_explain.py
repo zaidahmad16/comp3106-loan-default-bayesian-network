@@ -9,6 +9,9 @@ from loandefault.experiment import load_experiment, make_baseline_makers, make_n
 
 SEED = 3106
 
+# usage: python run_explain.py german   (or credit)
+# runs the 2 explainability checks (what-if direction + markov blanket vs tree) for
+# all 3 networks on this dataset
 name = sys.argv[1]
 settings, order, x, y, x_test, y_test = load_experiment(name)
 

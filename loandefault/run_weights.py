@@ -16,6 +16,8 @@ def make_network(allowed, weight):
     return make_model
 
 
+# sweeps the bic penalty weight to find one that doesnt starve the "default" node
+# of parents, plain weight 1.0 was learning basically nothing into default
 features, default = load_german("data/german.data")
 train, test = load_split("data/german_split.json")
 x = features.iloc[train].reset_index(drop=True)

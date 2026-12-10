@@ -2,6 +2,7 @@ import json
 import numpy as np
 import pandas as pd
 
+# column names for german credit, the raw file has no header so we gotta supply these
 COLUMNS = [
     "checking_status", "duration_months", "credit_history", "purpose", "credit_amount",
     "savings", "employment_since", "installment_rate", "personal_status_sex", "other_debtors",
@@ -13,6 +14,8 @@ TEST_SIZE = 0.2
 SEED = 3106
 
 
+# loads the raw german credit txt file and splits into features + the default label.
+# label is coded 1/2 in the raw data, 2 means bad/default so we turn that into 0/1
 def load_german(path):
     column_names = COLUMNS + ["label"]
     data = pd.read_csv(path, sep=r"\s+", header=None, names=column_names)
@@ -27,6 +30,8 @@ def load_german(path):
     return features, default
 
 
+# splits rows into train/test, keeping the same ratio of defaults in both (stratified)
+# seed is fixed so this is the same split every single time we run it
 def make_split(default):
     rng = np.random.default_rng(SEED)
     default = np.array(default)
@@ -41,6 +46,8 @@ def make_split(default):
     return np.array(sorted(train)), np.array(sorted(test))
 
 
+# just dumps the split to json so we can reuse the exact same train/test rows later,
+# dont want the split changing every time someone reruns the code
 def save_split(path, train_indices, test_indices):
     split = {"train": train_indices.tolist(), "test": test_indices.tolist()}
     with open(path, "w") as file:
@@ -52,6 +59,8 @@ def load_split(path):
         split = json.load(file)
     return np.array(split["train"]), np.array(split["test"])
 
+# loads the give me some credit csv (the kaggle one), first col is just a row id so
+# we use it as the index and ignore it
 def load_credit(path):
     data = pd.read_csv(path, index_col=0)
 

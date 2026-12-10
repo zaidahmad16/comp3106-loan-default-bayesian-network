@@ -5,9 +5,13 @@ N_FOLDS = 5
 N_REPEATS = 5
 SEED = 3106
 CUTOFF = 0.5
+# false negative (missed a defaulter) costs way more than a false positive (turned
+# away a good borrower). 5:1 ratio is just the one used in the og german credit paper
 FALSE_NEGATIVE_COST = 5
 FALSE_POSITIVE_COST = 1
 
+# builds 5x5 cross validation folds (5 folds, repeated 5 times with diff shuffles)
+# keeps the same % of defaults in every fold so small folds dont get unlucky
 def make_folds(default):
     default = np.array(default)
     folds = []
@@ -30,6 +34,7 @@ def make_folds(default):
     return folds
 
 
+# works out all the metrics we care about for one set of predictions at a given cutoff
 def get_scores(default, probabilities, cutoff=CUTOFF):
     default = np.array(default)
     probabilities = np.array(probabilities)
@@ -46,6 +51,8 @@ def get_scores(default, probabilities, cutoff=CUTOFF):
     }
 
 
+# fits a model on each fold's train rows, scores it on that fold's test rows,
+# returns one row per fold so we can average later
 def cross_validate(make_model, features, default, folds):
     default = np.array(default)
     rows = []
@@ -60,9 +67,12 @@ def cross_validate(make_model, features, default, folds):
         rows.append(scores)
     return pd.DataFrame(rows)
 
+# list of cutoffs to try when picking the best one, 0.02 to 0.98 basically
 CUTOFFS = [round(0.02 * i, 2) for i in range(1, 50)]
 
 
+# same as cross_validate but keeps the raw probabilities instead of scoring right away,
+# so we can try a bunch of different cutoffs after without refitting the model every time
 def fold_probabilities(make_model, features, default, folds):
     default = np.array(default)
     pieces = []
@@ -74,6 +84,7 @@ def fold_probabilities(make_model, features, default, folds):
     return pieces
 
 
+# tries every cutoff in CUTOFFS and averages the scores across all the folds
 def cutoff_table(pieces):
     rows = []
     for cutoff in CUTOFFS:
@@ -84,6 +95,8 @@ def cutoff_table(pieces):
     return pd.DataFrame(rows)
 
 
+# just grabs whichever cutoff row has the best value in "column" (lowest for cost,
+# highest for stuff like f1/auc)
 def choose_cutoff(table, column, lowest):
     if lowest:
         index = table[column].idxmin()
@@ -91,6 +104,8 @@ def choose_cutoff(table, column, lowest):
         index = table[column].idxmax()
     return table.loc[index, "cutoff"]
 
+# the final run: pick the cutoff using cross val only, then fit on ALL the train data
+# and score once on the locked test set. test set never gets used to pick anything
 def run_final(makers, x, y, folds, x_test, y_test, column, lowest):
     actual = np.array(y_test)
     rows = []

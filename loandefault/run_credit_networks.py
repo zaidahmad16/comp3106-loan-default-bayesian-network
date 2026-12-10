@@ -36,6 +36,8 @@ def summarize(name, setting, results):
     return row
 
 
+# scratch script to pick the bin count for the networks on give me some credit, run
+# once then the winning bin count got hardcoded into experiment.py
 features, default = load_credit("data/cs-training.csv")
 train, test = load_split("data/credit_split.json")
 x = features.iloc[train].reset_index(drop=True)
@@ -53,6 +55,7 @@ for n_bins in BINS:
 
 print(pd.DataFrame(table).round(3).to_string(index=False))
 
+# also print the arrows for the rules version so we can eyeball they look sensible
 fitted = NetworkModel(5, make_search(make_order_rule(CREDIT_ORDER))).fit(x, y)
 print("with rules")
 for node in fitted.net.parents:

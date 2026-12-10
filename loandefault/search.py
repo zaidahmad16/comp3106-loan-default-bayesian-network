@@ -2,16 +2,22 @@ import math
 
 from loandefault.network import count_cases
 
+# dont let a node have more than 3 parents, keeps the tables from blowing up in size
 MAX_PARENTS = 3
+# smallest improvement we count as actually better, basically just avoid float noise
 MIN_GAIN = 1e-9
 NO_RULES_WEIGHT = 0.5
 RULES_WEIGHT = 0.25
 
 
+# when there is no ordering rule, let any arrow happen between any two nodes
 def any_arrow(parent, child):
     return True
 
 
+# scores how good this node's table is given these parents.
+# loglik = how well it fits the data, penalty = BIC-ish cost for the table being bigger
+# weight just scales the penalty up/down, used to tune how many arrows we end up with
 def score_node(data, domains, node, parents, weight=1.0):
     counts, totals = count_cases(data, node, parents)
     loglik = 0.0
@@ -24,6 +30,8 @@ def score_node(data, domains, node, parents, weight=1.0):
     return loglik - penalty
 
 
+# walks up the parent chain to check if "ancestor" is somewhere above "node"
+# need this so we dont add an arrow that would make a loop
 def is_ancestor(parents, ancestor, node):
     stack = list(parents[node])
     seen = set()
@@ -37,6 +45,8 @@ def is_ancestor(parents, ancestor, node):
     return False
 
 
+# greedy hill climbing search for the arrows. keeps trying add/remove/flip one
+# arrow at a time and takes whichever move helps the most, until nothing helps anymore
 def learn_parents(data, domains, allowed, weight=1.0):
     nodes = list(data.columns)
     parents = {}
@@ -44,6 +54,7 @@ def learn_parents(data, domains, allowed, weight=1.0):
         parents[node] = []
     cache = {}
 
+    # cache scores so we dont recompute the same thing a million times, this is slow otherwise
     def local(node, chosen):
         key = (node, tuple(sorted(chosen)))
         if key not in cache:
@@ -53,11 +64,13 @@ def learn_parents(data, domains, allowed, weight=1.0):
     while True:
         best_gain = MIN_GAIN
         best_move = None
+        # just brute force every possible pair and see what the best single move is
         for a in nodes:
             for b in nodes:
                 if a == b:
                     continue
                 if a in parents[b]:
+                    # a is already a parent of b, check if removing (or flipping) it helps
                     without = [p for p in parents[b] if p != a]
                     removal = local(b, without) - local(b, parents[b])
                     if removal > best_gain:
@@ -72,6 +85,7 @@ def learn_parents(data, domains, allowed, weight=1.0):
                                 best_gain = flip
                                 best_move = ("flip", a, b)
                 else:
+                    # a is not a parent yet, check if adding it would help (and its allowed + no cycle)
                     if len(parents[b]) < MAX_PARENTS and allowed(a, b):
                         if not is_ancestor(parents, b, a):
                             gain = local(b, parents[b] + [a]) - local(b, parents[b])
@@ -90,6 +104,7 @@ def learn_parents(data, domains, allowed, weight=1.0):
     return parents
 
 
+# just bundles up the allowed-rule + weight into a function that matches what NetworkModel expects
 def make_search(allowed, weight=1.0):
     def get_parents(data, domains):
         return learn_parents(data, domains, allowed, weight)

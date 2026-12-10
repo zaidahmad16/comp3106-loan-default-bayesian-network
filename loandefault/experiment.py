@@ -4,6 +4,8 @@ from loandefault.network import NetworkModel, naive_parents
 from loandefault.ordering import CREDIT_ORDER, ORDER, make_order_rule
 from loandefault.search import any_arrow, make_search
 
+# all the final settings for each dataset, picked using cross validation on the
+# train rows only (never touched the test set to get these numbers)
 SETTINGS = {
     "german": {
         "network_bins": 5,
@@ -45,6 +47,8 @@ SETTINGS = {
 }
 
 
+# loads everything needed for one dataset: the settings, the arrow order, and the
+# already-split train/test rows
 def load_experiment(name):
     settings = SETTINGS[name]
     if name == "german":
@@ -62,6 +66,8 @@ def load_experiment(name):
     return settings, order, x, y, x_test, y_test
 
 
+# builds the 3 network variants we compare: naive, learned with no rules on the
+# arrows, and learned with the ordering rules on
 def make_network_makers(settings, order):
     bins = settings["network_bins"]
 
@@ -81,6 +87,7 @@ def make_network_makers(settings, order):
     }
 
 
+# builds the 3 comparison models from sklearn
 def make_baseline_makers(settings):
     def make_naive_bayes():
         return NaiveBayesModel(settings["bayes_bins"])
@@ -98,6 +105,8 @@ def make_baseline_makers(settings):
     }
 
 
+# helper for scripts that want to try a custom allowed-rule/weight combo outside
+# of the fixed SETTINGS above (used when sweeping weights etc)
 def make_search_model(settings, allowed, weight):
     def make_model():
         return NetworkModel(settings["network_bins"], make_search(allowed, weight))

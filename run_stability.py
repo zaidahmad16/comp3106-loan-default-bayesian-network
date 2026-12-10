@@ -7,6 +7,9 @@ from loandefault.ordering import make_order_rule
 from loandefault.search import any_arrow
 from loandefault.stability import arrow_counts, summarize_arrows
 
+# usage: python run_stability.py german   (or credit)
+# checks how often each arrow comes back when you relearn on random samples of the
+# training rows, both with and without the ordering rules on, at whatever weights we use
 name = sys.argv[1]
 settings, order, x, y, x_test, y_test = load_experiment(name)
 samples = settings["stability_samples"]

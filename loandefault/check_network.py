@@ -4,6 +4,8 @@ from loandefault.network import (
     add_default, count_cases, get_domains, get_probability,
 )
 
+# another sanity check, makes sure get_probability matches counting it by hand and
+# that all the probabilities for a node actually add up to 1
 features, default = load_german("data/german.data")
 train, test = load_split("data/german_split.json")
 x = features.iloc[train].reset_index(drop=True)

@@ -19,6 +19,8 @@ def make_ruled():
     return NetworkModel(5, make_search(make_order_rule(CREDIT_ORDER)))
 
 
+# scratch script, prints the scores at the best f1 cutoff vs the default 0.5 so we
+# can see how much picking a cutoff actually helps on this dataset
 features, default = load_credit("data/cs-training.csv")
 train, test = load_split("data/credit_split.json")
 x = features.iloc[train].reset_index(drop=True)

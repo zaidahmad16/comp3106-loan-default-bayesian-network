@@ -42,6 +42,8 @@ def summarize(name, setting, results):
     return row
 
 
+# the og scratch script for picking bin count on german credit, also checks our
+# handwritten naive network matches sklearn's naive bayes closely (it should, same math)
 features, default = load_german("data/german.data")
 train, test = load_split("data/german_split.json")
 x = features.iloc[train].reset_index(drop=True)

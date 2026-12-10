@@ -35,6 +35,8 @@ def summarize(name, setting, results):
     return row
 
 
+# this is a scratch script just to sweep the settings for the baselines on german
+# credit and eyeball which one to pick, the picked ones go into experiment.py after
 features, default = load_german("data/german.data")
 train, test = load_split("data/german_split.json")
 x = features.iloc[train].reset_index(drop=True)
