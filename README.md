@@ -50,6 +50,15 @@ scratch in Python. scikit-learn is used only for the comparison models and the s
 - Give Me Some Credit: https://www.kaggle.com/c/GiveMeSomeCredit (150,000 borrowers). The file is not
   included in this repo. Download `cs-training.csv` from Kaggle and put it in `data/`.
 
+German Credit's categorical columns are coded (`A11`, `A30`, `A61`, ...) rather than spelled out; the
+full key is in `data/german.doc`. `checking_status`, the feature both learned networks end up relying
+on most, is:
+
+- `A11`: checking account balance below 0 DM (overdrawn)
+- `A12`: 0 to 200 DM
+- `A13`: 200 DM or more, or salary assignments for at least a year
+- `A14`: no checking account at all
+
 ## Validation
 
 For each dataset, 20% of the rows are kept aside as a test set and not touched until the
